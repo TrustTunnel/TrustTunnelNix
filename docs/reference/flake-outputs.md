@@ -3,12 +3,21 @@
 The flake exposes outputs for four systems: `x86_64-linux`,
 `aarch64-linux`, `x86_64-darwin`, and `aarch64-darwin`.
 
+The `packages` output uses nixpkgs 26.11. Nixpkgs 26.11 dropped
+`x86_64-darwin`, so that system uses nixpkgs 26.05.
+
 ## Packages
 
 - `packages.<system>.default`: the `trusttunnel-endpoint` package.
 - `packages.<system>.trusttunnel-endpoint`: the TrustTunnel endpoint.
 - `packages.<system>.trusttunnel-client`: the TrustTunnel command-line
   client.
+
+## Legacy packages
+
+`legacyPackages.<system>` provides the same two packages built with
+nixpkgs 26.05 on every system. Use this output to build against 26.05.
+`nix flake check` does not build this output.
 
 ## Overlay
 

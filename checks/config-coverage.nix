@@ -28,6 +28,8 @@ let
       clientModule
       {
         nixpkgs.hostPlatform = system;
+        # Use 26.05 so the same check runs on both the 26.11 and 26.05
+        # inputs.
         system.stateVersion = "26.05";
 
         services.trusttunnel.endpoint = {

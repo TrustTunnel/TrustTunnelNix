@@ -17,7 +17,7 @@ jobs:
   check:
     name: nix flake check (${{ matrix.system }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 90
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -27,11 +27,7 @@ jobs:
             command: nix flake check --print-build-logs
           - os: ubuntu-24.04-arm
             system: aarch64-linux
-            command: >-
-              nix flake check --no-build &&
-              nix build --print-build-logs
-              .#packages.aarch64-linux.trusttunnel-endpoint
-              .#packages.aarch64-linux.trusttunnel-client
+            command: nix flake check --no-build
           - os: macos-latest
             system: aarch64-darwin
             command: nix flake check --print-build-logs
@@ -62,10 +58,57 @@ jobs:
           skipPush: true
           installCommand: ${{ matrix.installCommand }}
       - run: ${{ matrix.command }}
+      # The default set is 26.11, except x86_64-darwin, which comes from
+      # 26.05. `legacyPackages` is the complete 26.05 set. `nix flake check`
+      # does not build `legacyPackages`, so build both sets here.
+      - name: Build package sets
+        run: >
+          nix build --no-link --print-build-logs
+          .#packages.${{ matrix.system }}.trusttunnel-endpoint
+          .#packages.${{ matrix.system }}.trusttunnel-client
+          .#legacyPackages.${{ matrix.system }}.trusttunnel-endpoint
+          .#legacyPackages.${{ matrix.system }}.trusttunnel-client
       - name: Push packages to Cachix
         if: github.ref == 'refs/heads/master'
         continue-on-error: true
-        run: nix path-info .#packages.${{ matrix.system }}.trusttunnel-endpoint .#packages.${{ matrix.system }}.trusttunnel-client | cachix push trusttunnel
+        run: |
+          nix build --no-link --print-out-paths \
+            .#packages.${{ matrix.system }}.trusttunnel-endpoint \
+            .#packages.${{ matrix.system }}.trusttunnel-client \
+            .#legacyPackages.${{ matrix.system }}.trusttunnel-endpoint \
+            .#legacyPackages.${{ matrix.system }}.trusttunnel-client \
+            | cachix push trusttunnel
+
+  compat-26-05:
+    name: 26.05 modules and VM tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+      - name: Check Cachix token
+        if: github.ref == 'refs/heads/master'
+        env:
+          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+        run: |
+          if [ -z "$CACHIX_AUTH_TOKEN" ]; then
+            echo "::error::CACHIX_AUTH_TOKEN is not set"
+            exit 1
+          fi
+      - name: Set up Cachix
+        uses: cachix/cachix-action@v17
+        with:
+          name: trusttunnel
+          authToken: ${{ github.ref == 'refs/heads/master' && secrets.CACHIX_AUTH_TOKEN || '' }}
+          skipPush: true
+      # Override the default input so the modules and VM tests run on 26.05.
+      - name: Check 26.05
+        run: >
+          nix flake check --print-build-logs
+          --override-input nixpkgs github:NixOS/nixpkgs/nixos-26.05
 
   format:
     name: formatting

@@ -21,8 +21,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
     hash = "sha256-wn/ikm8ZlycFPvzToimJVW0t0AJMKurFKVtg9xoDIuA=";
   };
 
-  # boring 4.22.0 does not compile against the boringssl in nixpkgs 26.05.
-  # Apply the upstream fix that moves to boring 5 and quiche 0.30.
+  # boring 4.22.0 does not compile against the boringssl in nixpkgs 26.05
+  # and 26.11. Apply the upstream fix that moves to boring 5 and quiche 0.30.
   # Upstream PR: https://github.com/TrustTunnel/TrustTunnel/pull/155
   cargoPatches = [ ./boring-v5.patch ];
 

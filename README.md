@@ -30,6 +30,11 @@ The packages build on these systems:
 - `x86_64-darwin`
 - `aarch64-darwin`
 
+The flake targets NixOS 26.11. It also supports NixOS 26.05, which is
+the last release that supports `x86_64-darwin`. The `packages` output
+uses 26.11, except on `x86_64-darwin`, which uses 26.05. The
+`legacyPackages` output provides the 26.05 packages on every system.
+
 The NixOS modules are available on `x86_64-linux` and `aarch64-linux`.
 
 ## Installation
@@ -41,7 +46,7 @@ Add the flake as an input:
 ```nix
 {
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     trusttunnel = {
       url = "github:TrustTunnel/TrustTunnelNix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -50,11 +55,15 @@ Add the flake as an input:
 }
 ```
 
+Set `nixpkgs` to `github:NixOS/nixpkgs/nixos-26.05` to stay on 26.05.
+The module builds the package with your nixpkgs, so the package
+matches your release.
+
 ### Binary cache
 
 The packages are available from a public Cachix cache. The cache covers
-all supported systems. Enable the cache once before you build or
-install a package.
+both releases on all supported systems. Enable the cache once before
+you build or install a package.
 
 On systems that do not use NixOS, run:
 
@@ -88,6 +97,13 @@ nix build github:TrustTunnel/TrustTunnelNix#trusttunnel-endpoint
 nix build github:TrustTunnel/TrustTunnelNix#trusttunnel-client
 ```
 
+Build the 26.05 set directly:
+
+```sh
+nix build github:TrustTunnel/TrustTunnelNix#legacyPackages.x86_64-linux.trusttunnel-endpoint
+nix build github:TrustTunnel/TrustTunnelNix#legacyPackages.x86_64-linux.trusttunnel-client
+```
+
 ### Install the client
 
 Install the client into a profile:
@@ -109,7 +125,7 @@ nix profile install github:TrustTunnel/TrustTunnelNix#trusttunnel-client
 - [Flake outputs](docs/reference/flake-outputs.md): packages, overlays,
   modules, and checks.
 - [Packaging notes](docs/explanation/packaging.md): build choices and
-  the pinned nixpkgs.
+  the pinned nixpkgs releases.
 - [Development](DEVELOPMENT.md): build, test, and update the flake.
 
 ## License

@@ -24,7 +24,7 @@ jobs:
       github.repository == 'TrustTunnel/TrustTunnelNix' &&
       github.ref == 'refs/heads/master'
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 180
 
     steps:
       - name: Checkout
@@ -72,14 +72,28 @@ jobs:
 
       # Run the full check only when the update changed a package. A run with
       # no update stops after the version check in the previous step.
-      - name: Validate
+      - name: Validate 26.11
         if: steps.bump.outputs.changed == 'true'
         run: nix flake check --print-build-logs
+
+      # The 26.05 set is not part of `nix flake check`.
+      - name: Validate 26.05
+        if: steps.bump.outputs.changed == 'true'
+        run: >
+          nix build --no-link --print-build-logs
+          .#legacyPackages.x86_64-linux.trusttunnel-endpoint
+          .#legacyPackages.x86_64-linux.trusttunnel-client
 
       - name: Push packages to Cachix
         if: steps.bump.outputs.changed == 'true'
         continue-on-error: true
-        run: nix path-info .#packages.x86_64-linux.trusttunnel-endpoint .#packages.x86_64-linux.trusttunnel-client | cachix push trusttunnel
+        run: |
+          nix build --no-link --print-out-paths \
+            .#packages.x86_64-linux.trusttunnel-endpoint \
+            .#packages.x86_64-linux.trusttunnel-client \
+            .#legacyPackages.x86_64-linux.trusttunnel-endpoint \
+            .#legacyPackages.x86_64-linux.trusttunnel-client \
+            | cachix push trusttunnel
 
       - name: Commit and push
         if: steps.bump.outputs.changed == 'true'
