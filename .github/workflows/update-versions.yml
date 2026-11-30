@@ -95,6 +95,19 @@ jobs:
             .#legacyPackages.x86_64-linux.trusttunnel-client \
             | cachix push trusttunnel
 
+      # The push step sets continue-on-error. Check the cache so a failed
+      # push blocks the commit.
+      - name: Verify Cachix paths
+        if: steps.bump.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          nix build --no-link --print-out-paths \
+            .#packages.x86_64-linux.trusttunnel-endpoint \
+            .#packages.x86_64-linux.trusttunnel-client \
+            .#legacyPackages.x86_64-linux.trusttunnel-endpoint \
+            .#legacyPackages.x86_64-linux.trusttunnel-client \
+            | ./scripts/verify-cache.sh trusttunnel
+
       - name: Commit and push
         if: steps.bump.outputs.changed == 'true'
         run: |

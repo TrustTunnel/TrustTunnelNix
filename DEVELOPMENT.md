@@ -19,7 +19,9 @@ cachix use trusttunnel
 
 The repository secret `CACHIX_AUTH_TOKEN` gives write access. Only
 trusted runs on `master` push to the cache. Pull request runs read the
-cache and never push.
+cache and never push. After the push, `scripts/verify-cache.sh` checks
+that every pushed path resolves in the cache. A missing path fails the
+job.
 
 ## Build the packages
 
@@ -125,7 +127,7 @@ nix run --inputs-from . nixpkgs#nix-update -- \
 | `modules/` | NixOS modules for the endpoint and client. |
 | `checks/` | Evaluation and configuration coverage checks. |
 | `tests/` | NixOS VM tests. |
-| `scripts/` | Update helpers. |
+| `scripts/` | Update and cache helpers. |
 
 The user documentation is in [README.md](README.md) and
 [docs/](docs/).

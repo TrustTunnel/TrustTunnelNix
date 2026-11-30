@@ -78,6 +78,18 @@ jobs:
             .#legacyPackages.${{ matrix.system }}.trusttunnel-endpoint \
             .#legacyPackages.${{ matrix.system }}.trusttunnel-client \
             | cachix push trusttunnel
+      # The push step sets continue-on-error. Check the cache so a failed
+      # push fails the job.
+      - name: Verify Cachix paths
+        if: github.ref == 'refs/heads/master'
+        run: |
+          set -euo pipefail
+          nix build --no-link --print-out-paths \
+            .#packages.${{ matrix.system }}.trusttunnel-endpoint \
+            .#packages.${{ matrix.system }}.trusttunnel-client \
+            .#legacyPackages.${{ matrix.system }}.trusttunnel-endpoint \
+            .#legacyPackages.${{ matrix.system }}.trusttunnel-client \
+            | ./scripts/verify-cache.sh trusttunnel
 
   compat-26-05:
     name: 26.05 modules and VM tests
