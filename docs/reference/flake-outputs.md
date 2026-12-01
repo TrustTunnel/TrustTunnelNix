@@ -3,8 +3,12 @@
 The flake exposes outputs for four systems: `x86_64-linux`,
 `aarch64-linux`, `x86_64-darwin`, and `aarch64-darwin`.
 
-The `packages` output uses nixpkgs 26.11. Nixpkgs 26.11 dropped
+The flake supports nixpkgs 26.05, 26.11, and unstable. The `packages`
+output uses nixpkgs 26.11. Nixpkgs 26.11 and unstable dropped
 `x86_64-darwin`, so that system uses nixpkgs 26.05.
+
+CI runs the checks on 26.11 by default and on 26.05 and unstable with
+an input override. The flake does not expose an unstable package set.
 
 ## Packages
 
