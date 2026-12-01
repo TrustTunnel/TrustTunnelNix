@@ -84,6 +84,13 @@ jobs:
           .#legacyPackages.x86_64-linux.trusttunnel-endpoint
           .#legacyPackages.x86_64-linux.trusttunnel-client
 
+      # Run the full check on unstable. The cache covers 26.11 and 26.05.
+      - name: Validate unstable
+        if: steps.bump.outputs.changed == 'true'
+        run: >
+          nix flake check --print-build-logs
+          --override-input nixpkgs github:NixOS/nixpkgs/nixos-unstable
+
       - name: Push packages to Cachix
         if: steps.bump.outputs.changed == 'true'
         continue-on-error: true

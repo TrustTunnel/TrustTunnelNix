@@ -30,10 +30,11 @@ The packages build on these systems:
 - `x86_64-darwin`
 - `aarch64-darwin`
 
-The flake targets NixOS 26.11. It also supports NixOS 26.05, which is
-the last release that supports `x86_64-darwin`. The `packages` output
-uses 26.11, except on `x86_64-darwin`, which uses 26.05. The
-`legacyPackages` output provides the 26.05 packages on every system.
+The flake targets NixOS 26.11. It also supports NixOS 26.05 and NixOS
+unstable. NixOS 26.05 is the last release that supports `x86_64-darwin`.
+The `packages` output uses 26.11, except on `x86_64-darwin`, which uses
+26.05. The `legacyPackages` output provides the 26.05 packages on every
+system. CI runs the modules and VM tests on 26.05, 26.11, and unstable.
 
 The NixOS modules are available on `x86_64-linux` and `aarch64-linux`.
 
@@ -55,15 +56,16 @@ Add the flake as an input:
 }
 ```
 
-Set `nixpkgs` to `github:NixOS/nixpkgs/nixos-26.05` to stay on 26.05.
-The module builds the package with your nixpkgs, so the package
-matches your release.
+Set `nixpkgs` to `github:NixOS/nixpkgs/nixos-26.05` to stay on 26.05,
+or to `github:NixOS/nixpkgs/nixos-unstable` to track unstable. The
+module builds the package with your nixpkgs, so the package matches
+your release.
 
 ### Binary cache
 
 The packages are available from a public Cachix cache. The cache covers
-both releases on all supported systems. Enable the cache once before
-you build or install a package.
+the 26.05 and 26.11 packages. Unstable users build from source. Enable
+the cache once before you build or install a package.
 
 On systems that do not use NixOS, run:
 

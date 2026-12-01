@@ -20,15 +20,22 @@ The package also fetches the matching client source. The
 that source. A client update without a matching source hash fails the
 check.
 
-## The flake pins two nixpkgs releases
+## The flake pins two nixpkgs releases and tests unstable
 
 The flake pins `nixos-26.11` in `nixpkgs` and `nixos-26.05` in
-`nixpkgs-26-05`. Nixpkgs 26.11 dropped `x86_64-darwin`, so the flake
-uses the 26.05 input on that system and the 26.11 input on every other
-system. The `legacyPackages` output uses 26.05 on every system.
+`nixpkgs-26-05`. Nixpkgs 26.11 and unstable dropped `x86_64-darwin`, so
+the flake uses the 26.05 input on that system and the 26.11 input on
+every other system. The `legacyPackages` output uses 26.05 on every
+system.
+
+CI also runs the modules and VM tests on unstable with an input
+override. The override keeps `x86_64-darwin` on 26.05 and uses unstable
+on every other system. The flake does not expose an unstable package
+set, and the Cachix cache does not cover unstable.
 
 The endpoint build depends on the boringssl and Rust versions in the
-release. A different nixpkgs can break the build.
+release. A different nixpkgs can break the build, so CI tests each
+supported channel.
 
 Set `inputs.nixpkgs.follows = "nixpkgs"` to keep one nixpkgs in your
 configuration. The module builds the package with your nixpkgs, so the

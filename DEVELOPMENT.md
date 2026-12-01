@@ -11,7 +11,8 @@ This page describes how to build, test, and update the flake.
 ## Use the binary cache
 
 Master CI and the update workflow push the 26.11 and 26.05 packages to
-the public Cachix cache `trusttunnel`. To reuse the cache locally, run:
+the public Cachix cache `trusttunnel`. Unstable packages are not pushed
+to the cache. To reuse the cache locally, run:
 
 ```sh
 cachix use trusttunnel
@@ -57,11 +58,12 @@ with the client source and the endpoint schema. The VM tests boot the
 services on Linux. See [Flake outputs](docs/reference/flake-outputs.md)
 for the full list of checks.
 
-CI runs the modules and VM tests on 26.05 in the `compat-26-05` job.
-Run the same check locally:
+CI runs the modules and VM tests on 26.05 and unstable in the
+`compat-26-05` and `compat-unstable` jobs. Run the same checks locally:
 
 ```sh
 nix flake check --override-input nixpkgs github:NixOS/nixpkgs/nixos-26.05
+nix flake check --override-input nixpkgs github:NixOS/nixpkgs/nixos-unstable
 ```
 
 ## Format the Nix files
@@ -76,11 +78,11 @@ CI runs `nixfmt --check` on every tracked Nix file.
 
 The [update-versions](.github/workflows/update-versions.yml) workflow
 checks the upstream releases daily at 06:00 UTC and on manual dispatch.
-It updates both packages, runs `nix flake check` and builds the 26.05 set
-on `x86_64-linux`, and commits the package files to `master` when the
-checks pass. It also pushes both sets to Cachix. CI starts after the
-commit. When both packages are current, the run stops after the version
-check and does not run the checks.
+It updates both packages, runs `nix flake check` on 26.11 and unstable,
+builds the 26.05 set on `x86_64-linux`, and commits the package files to
+`master` when the checks pass. It also pushes the 26.11 and 26.05 sets
+to Cachix. CI starts after the commit. When both packages are current,
+the run stops after the version check and does not run the checks.
 
 The workflow pushes to `master` with the built-in `GITHUB_TOKEN`. The
 repository must allow GitHub Actions to push to `master`.
